@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "Smart Parking Management System",
+    "description": "API Collection for Smart Parking System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Parking Operations",
+      "item": [
+        {
+          "name": "Register Vehicle Entry",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plateNumber\": \"DL01AB1234\",\n  \"assignedSlot\": \"A1\",\n  \"slotType\": \"regular\",\n  \"zone\": \"A\",\n  \"floor\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking/entry",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "entry"]
+            }
+          }
+        },
+        {
+          "name": "Process Vehicle Exit",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plateNumber\": \"DL01AB1234\",\n  \"paymentMethod\": \"cash\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parking/exit",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "exit"]
+            }
+          }
+        },
+        {
+          "name": "Get All Slots",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parking/slots",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "slots"]
+            }
+          }
+        },
+        {
+          "name": "Get Slot by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parking/slots/A1",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "slots", "A1"]
+            }
+          }
+        },
+        {
+          "name": "Get Currently Parked Vehicles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parking/vehicles",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "vehicles"]
+            }
+          }
+        },
+        {
+          "name": "Search Vehicle",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parking/search/DL01",
+              "host": ["{{baseUrl}}"],
+              "path": ["parking", "search", "DL01"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Create Reservation",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"A1\",\n  \"plateNumber\": \"DL01AB1234\",\n  \"userPhone\": \"9876543210\",\n  \"userEmail\": \"user@example.com\",\n  \"userName\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations"]
+            }
+          }
+        },
+        {
+          "name": "Get Active Reservations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reservations/active",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations", "active"]
+            }
+          }
+        },
+        {
+          "name": "Get User Reservations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reservations/user/9876543210",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations", "user", "9876543210"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Reservation",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"User cancelled\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations/:id/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservations", ":id", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create Payment Order",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"transaction_id_here\",\n  \"amount\": 100,\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/create-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "create-order"]
+            }
+          }
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razorpay_order_id\": \"order_id\",\n  \"razorpay_payment_id\": \"payment_id\",\n  \"razorpay_signature\": \"signature\",\n  \"transactionId\": \"transaction_id\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Mark Manual Payment",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"transaction_id\",\n  \"paymentMethod\": \"cash\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/payments/manual",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "manual"]
+            }
+          }
+        },
+        {
+          "name": "Get Revenue Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payments/revenue/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "revenue", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "stats"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

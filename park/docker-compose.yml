@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  parking-app:
+    build: .
+    container_name: smart-parking-system
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - ./parking.db:/app/parking.db
+    environment:
+      - FLASK_ENV=production
+      - DEBUG=False
+      - SECRET_KEY=change-this-in-production
+      - DATABASE_URL=sqlite:///parking.db
+
+      # Camera URLs (change to your actual camera URLs)
+      - ENTRY_CAMERA_URL=0
+      - EXIT_CAMERA_URL=0
+      - PARKING_LOT_CAMERA_URL=0
+
+      # Parking Configuration
+      - TOTAL_SLOTS=50
+      - RESERVATION_HOLD_MINUTES=10
+      - GRACE_PERIOD_MINUTES=15
+
+      # Billing Configuration (Indian Rupees)
+      - BASE_RATE=20
+      - HOURLY_RATE=30
+      - DAILY_RATE=200
+      - MAX_DAILY_CHARGE=500
+
+      # Computer Vision
+      - YOLO_CONFIDENCE=0.5
+      - OCR_LANGUAGES=en
+      - SLOT_DETECTION_INTERVAL=5
+
+    restart: unless-stopped
+    networks:
+      - parking-network
+
+networks:
+  parking-network:
+    driver: bridge

@@ -1,0 +1,63 @@
+{
+  "slots": [
+    {"id": 1, "zone": "A", "coordinates": [100, 150, 200, 250], "type": "regular"},
+    {"id": 2, "zone": "A", "coordinates": [220, 150, 320, 250], "type": "regular"},
+    {"id": 3, "zone": "A", "coordinates": [340, 150, 440, 250], "type": "regular"},
+    {"id": 4, "zone": "A", "coordinates": [460, 150, 560, 250], "type": "regular"},
+    {"id": 5, "zone": "A", "coordinates": [580, 150, 680, 250], "type": "regular"},
+    {"id": 6, "zone": "A", "coordinates": [700, 150, 800, 250], "type": "handicap"},
+    {"id": 7, "zone": "A", "coordinates": [820, 150, 920, 250], "type": "regular"},
+    {"id": 8, "zone": "A", "coordinates": [940, 150, 1040, 250], "type": "regular"},
+    {"id": 9, "zone": "A", "coordinates": [1060, 150, 1160, 250], "type": "regular"},
+    {"id": 10, "zone": "A", "coordinates": [1180, 150, 1280, 250], "type": "regular"},
+
+    {"id": 11, "zone": "B", "coordinates": [100, 300, 200, 400], "type": "regular"},
+    {"id": 12, "zone": "B", "coordinates": [220, 300, 320, 400], "type": "regular"},
+    {"id": 13, "zone": "B", "coordinates": [340, 300, 440, 400], "type": "electric"},
+    {"id": 14, "zone": "B", "coordinates": [460, 300, 560, 400], "type": "regular"},
+    {"id": 15, "zone": "B", "coordinates": [580, 300, 680, 400], "type": "regular"},
+    {"id": 16, "zone": "B", "coordinates": [700, 300, 800, 400], "type": "regular"},
+    {"id": 17, "zone": "B", "coordinates": [820, 300, 920, 400], "type": "regular"},
+    {"id": 18, "zone": "B", "coordinates": [940, 300, 1040, 400], "type": "electric"},
+    {"id": 19, "zone": "B", "coordinates": [1060, 300, 1160, 400], "type": "regular"},
+    {"id": 20, "zone": "B", "coordinates": [1180, 300, 1280, 400], "type": "regular"},
+
+    {"id": 21, "zone": "C", "coordinates": [100, 450, 200, 550], "type": "regular"},
+    {"id": 22, "zone": "C", "coordinates": [220, 450, 320, 550], "type": "regular"},
+    {"id": 23, "zone": "C", "coordinates": [340, 450, 440, 550], "type": "regular"},
+    {"id": 24, "zone": "C", "coordinates": [460, 450, 560, 550], "type": "regular"},
+    {"id": 25, "zone": "C", "coordinates": [580, 450, 680, 550], "type": "regular"},
+    {"id": 26, "zone": "C", "coordinates": [700, 450, 800, 550], "type": "regular"},
+    {"id": 27, "zone": "C", "coordinates": [820, 450, 920, 550], "type": "regular"},
+    {"id": 28, "zone": "C", "coordinates": [940, 450, 1040, 550], "type": "regular"},
+    {"id": 29, "zone": "C", "coordinates": [1060, 450, 1160, 550], "type": "regular"},
+    {"id": 30, "zone": "C", "coordinates": [1180, 450, 1280, 550], "type": "regular"},
+
+    {"id": 31, "zone": "D", "coordinates": [100, 600, 200, 700], "type": "regular"},
+    {"id": 32, "zone": "D", "coordinates": [220, 600, 320, 700], "type": "regular"},
+    {"id": 33, "zone": "D", "coordinates": [340, 600, 440, 700], "type": "regular"},
+    {"id": 34, "zone": "D", "coordinates": [460, 600, 560, 700], "type": "regular"},
+    {"id": 35, "zone": "D", "coordinates": [580, 600, 680, 700], "type": "handicap"},
+    {"id": 36, "zone": "D", "coordinates": [700, 600, 800, 700], "type": "regular"},
+    {"id": 37, "zone": "D", "coordinates": [820, 600, 920, 700], "type": "regular"},
+    {"id": 38, "zone": "D", "coordinates": [940, 600, 1040, 700], "type": "regular"},
+    {"id": 39, "zone": "D", "coordinates": [1060, 600, 1160, 700], "type": "regular"},
+    {"id": 40, "zone": "D", "coordinates": [1180, 600, 1280, 700], "type": "regular"},
+
+    {"id": 41, "zone": "E", "coordinates": [100, 750, 200, 850], "type": "regular"},
+    {"id": 42, "zone": "E", "coordinates": [220, 750, 320, 850], "type": "regular"},
+    {"id": 43, "zone": "E", "coordinates": [340, 750, 440, 850], "type": "regular"},
+    {"id": 44, "zone": "E", "coordinates": [460, 750, 560, 850], "type": "regular"},
+    {"id": 45, "zone": "E", "coordinates": [580, 750, 680, 850], "type": "regular"},
+    {"id": 46, "zone": "E", "coordinates": [700, 750, 800, 850], "type": "regular"},
+    {"id": 47, "zone": "E", "coordinates": [820, 750, 920, 850], "type": "regular"},
+    {"id": 48, "zone": "E", "coordinates": [940, 750, 1040, 850], "type": "regular"},
+    {"id": 49, "zone": "E", "coordinates": [1060, 750, 1160, 850], "type": "regular"},
+    {"id": 50, "zone": "E", "coordinates": [1180, 750, 1280, 850], "type": "regular"}
+  ],
+  "camera_view": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 15
+  }
+}

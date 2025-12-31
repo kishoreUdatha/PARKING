@@ -1,0 +1,51 @@
+{
+  "entry_camera": {
+    "id": "entry_cam_1",
+    "url": "rtsp://admin:admin123@192.168.1.100:554/stream1",
+    "type": "entry",
+    "fps": 10,
+    "resolution": [1920, 1080],
+    "enabled": true
+  },
+  "exit_camera": {
+    "id": "exit_cam_1",
+    "url": "rtsp://admin:admin123@192.168.1.101:554/stream1",
+    "type": "exit",
+    "fps": 10,
+    "resolution": [1920, 1080],
+    "enabled": true
+  },
+  "overhead_cameras": [
+    {
+      "id": "overhead_cam_1",
+      "url": "rtsp://admin:admin123@192.168.1.102:554/stream1",
+      "coverage_area": "A1-A30",
+      "floor": 1,
+      "zone": "A",
+      "fps": 5,
+      "resolution": [1920, 1080],
+      "enabled": true,
+      "homography_calibrated": true
+    },
+    {
+      "id": "overhead_cam_2",
+      "url": "rtsp://admin:admin123@192.168.1.103:554/stream1",
+      "coverage_area": "B1-B30",
+      "floor": 1,
+      "zone": "B",
+      "fps": 5,
+      "resolution": [1920, 1080],
+      "enabled": true,
+      "homography_calibrated": true
+    }
+  ],
+  "demo_mode": {
+    "enabled": true,
+    "use_sample_video": true,
+    "sample_video_paths": {
+      "entry": "./demo_videos/entry_sample.mp4",
+      "exit": "./demo_videos/exit_sample.mp4",
+      "overhead": "./demo_videos/overhead_sample.mp4"
+    }
+  }
+}

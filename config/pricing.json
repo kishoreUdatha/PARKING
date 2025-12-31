@@ -1,0 +1,46 @@
+{
+  "currency": "INR",
+  "symbol": "₹",
+  "first_hour_rate": 50,
+  "additional_hour_rate": 30,
+  "grace_period_minutes": 10,
+  "max_daily_charge": 500,
+  "slot_type_multipliers": {
+    "regular": 1.0,
+    "disabled": 0.5,
+    "ev_charging": 1.5,
+    "vip": 2.0
+  },
+  "peak_hours": {
+    "enabled": true,
+    "weekdays": {
+      "morning": {"start": "08:00", "end": "11:00", "multiplier": 1.3},
+      "evening": {"start": "17:00", "end": "20:00", "multiplier": 1.3}
+    },
+    "weekends": {
+      "afternoon": {"start": "12:00", "end": "18:00", "multiplier": 1.2}
+    }
+  },
+  "discounts": {
+    "early_bird": {
+      "enabled": true,
+      "before": "07:00",
+      "discount_percent": 20
+    },
+    "night_parking": {
+      "enabled": true,
+      "after": "22:00",
+      "discount_percent": 30
+    }
+  },
+  "reservation_fee": 10,
+  "reservation_hold_minutes": 10,
+  "late_fee_per_hour": 50,
+  "payment_methods": {
+    "cash": true,
+    "upi": true,
+    "card": true,
+    "wallet": true,
+    "razorpay": true
+  }
+}

@@ -1,0 +1,527 @@
+================================================================================
+   SMART PARKING MANAGEMENT SYSTEM - ARCHITECTURE DIAGRAM
+================================================================================
+
+                          SYSTEM OVERVIEW
+================================================================================
+
+                    ┌─────────────────────────┐
+                    │   React.js Frontend     │
+                    │   (Port 3000)           │
+                    │                         │
+                    │  - Dashboard (Live)     │
+                    │  - Vehicles             │
+                    │  - Reservations         │
+                    │  - Billing              │
+                    └────────┬────────────────┘
+                             │
+                    ┌────────┴────────┐
+                    │                 │
+              REST API         WebSocket
+             (HTTP/JSON)      (Socket.IO)
+                    │                 │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────────────┐
+                    │   Flask Application     │
+                    │   (Port 5000)           │
+                    │                         │
+                    │  - API Routes           │
+                    │  - SocketIO Events      │
+                    │  - Database Models      │
+                    └────────┬────────────────┘
+                             │
+           ┌─────────────────┼─────────────────┐
+           │                 │                 │
+    ┌──────▼──────┐  ┌──────▼──────┐  ┌──────▼──────┐
+    │   SQLite    │  │  Background  │  │  Computer   │
+    │  Database   │  │   Services   │  │   Vision    │
+    │             │  │              │  │             │
+    │  - Vehicles │  │  - Camera    │  │  - YOLOv8   │
+    │  - Slots    │  │    Service   │  │  - EasyOCR  │
+    │  - Reserv.  │  │  - Threading │  │  - ResNet18 │
+    │  - Trans.   │  │  - Queues    │  │  - OpenCV   │
+    └─────────────┘  └──────┬──────┘  └──────┬──────┘
+                             │                 │
+                             └────────┬────────┘
+                                      │
+                          ┌───────────▼───────────┐
+                          │  Camera Streams       │
+                          │                       │
+                          │  - Entry Camera       │
+                          │  - Exit Camera        │
+                          │  - Parking Lot Camera │
+                          └───────────────────────┘
+
+
+================================================================================
+                     DETAILED COMPONENT ARCHITECTURE
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           FRONTEND LAYER (React.js)                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │  Dashboard   │  │   Vehicles   │  │ Reservations │  │   Billing    │  │
+│  │              │  │              │  │              │  │              │  │
+│  │  - Stats     │  │  - List      │  │  - Create    │  │  - Transactions │
+│  │  - Grid      │  │  - Filter    │  │  - Cancel    │  │  - Revenue   │  │
+│  │  - Live      │  │  - Details   │  │  - Timer     │  │  - Receipts  │  │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  │
+│         │                 │                  │                  │          │
+│         └─────────────────┴──────────────────┴──────────────────┘          │
+│                                    │                                        │
+│         ┌──────────────────────────┴──────────────────────────┐            │
+│         │                                                      │            │
+│  ┌──────▼───────┐                                     ┌──────▼──────┐      │
+│  │  API Service │                                     │   Socket    │      │
+│  │   (Axios)    │                                     │   Service   │      │
+│  │              │                                     │ (Socket.IO) │      │
+│  │  - REST calls│                                     │ - Real-time │      │
+│  └──────────────┘                                     └─────────────┘      │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │ HTTP/WS
+                                    │
+┌─────────────────────────────────▼───────────────────────────────────────────┐
+│                          BACKEND LAYER (Flask)                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌─────────────────────── API Routes ───────────────────────────┐          │
+│  │                                                               │          │
+│  │  ┌─────────┐  ┌─────────┐  ┌──────────────┐  ┌──────────┐  │          │
+│  │  │ Parking │  │  Slots  │  │ Reservations │  │ Billing  │  │          │
+│  │  │         │  │         │  │              │  │          │  │          │
+│  │  │ /entry  │  │ /slots  │  │/reservations │  │/billing  │  │          │
+│  │  │ /exit   │  │         │  │              │  │          │  │          │
+│  │  └────┬────┘  └────┬────┘  └──────┬───────┘  └────┬─────┘  │          │
+│  │       │            │              │               │         │          │
+│  └───────┼────────────┼──────────────┼───────────────┼─────────┘          │
+│          │            │              │               │                    │
+│  ┌───────▼────────────▼──────────────▼───────────────▼─────────┐          │
+│  │                    Database Models                          │          │
+│  │                                                              │          │
+│  │  ┌─────────┐  ┌────────────┐  ┌────────────┐  ┌──────────┐ │          │
+│  │  │ Vehicle │  │ParkingSlot │  │Reservation │  │Transaction│ │         │
+│  │  │         │  │            │  │            │  │          │ │          │
+│  │  │ - plate │  │ - number   │  │ - expiry   │  │ - amount │ │          │
+│  │  │ - entry │  │ - status   │  │ - status   │  │ - receipt│ │          │
+│  │  └────┬────┘  └─────┬──────┘  └─────┬──────┘  └────┬─────┘ │          │
+│  │       │             │               │              │        │          │
+│  └───────┼─────────────┼───────────────┼──────────────┼────────┘          │
+│          │             │               │              │                   │
+│  ┌───────▼─────────────▼───────────────▼──────────────▼────────┐          │
+│  │                     SQLAlchemy ORM                           │          │
+│  └───────────────────────────┬──────────────────────────────────┘          │
+│                              │                                             │
+│  ┌───────────────────────────▼──────────────────────────────────┐          │
+│  │                     SQLite Database                           │          │
+│  │                      parking.db                               │          │
+│  └───────────────────────────────────────────────────────────────┘          │
+│                                                                             │
+│  ┌──────────────────── SocketIO Events ────────────────────────┐           │
+│  │                                                              │           │
+│  │  Server → Client:              Client → Server:             │           │
+│  │  - vehicle_entry               - join_dashboard             │           │
+│  │  - vehicle_exit                - request_slot_status        │           │
+│  │  - slot_status_update          - request_vehicle_status     │           │
+│  │  - reservation_created                                      │           │
+│  │  - reservation_expired                                      │           │
+│  │                                                              │           │
+│  └──────────────────────────────────────────────────────────────┘           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+┌─────────────────────────────────▼───────────────────────────────────────────┐
+│                       BACKGROUND SERVICES LAYER                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌───────────────────────── Camera Service ──────────────────────────┐     │
+│  │                         (Multi-threaded)                          │     │
+│  │                                                                   │     │
+│  │  ┌────────────────┐  ┌────────────────┐  ┌──────────────────┐   │     │
+│  │  │ Entry Thread   │  │  Exit Thread   │  │ Lot Thread       │   │     │
+│  │  │                │  │                │  │                  │   │     │
+│  │  │ - Capture      │  │ - Capture      │  │ - Capture        │   │     │
+│  │  │ - Queue frames │  │ - Queue frames │  │ - Queue frames   │   │     │
+│  │  └───────┬────────┘  └───────┬────────┘  └────────┬─────────┘   │     │
+│  │          │                   │                    │             │     │
+│  │          ▼                   ▼                    ▼             │     │
+│  │  ┌────────────────┐  ┌────────────────┐  ┌──────────────────┐   │     │
+│  │  │ Entry Queue    │  │  Exit Queue    │  │ Slot Queue       │   │     │
+│  │  │ (max 10)       │  │  (max 10)      │  │ (max 10)         │   │     │
+│  │  └───────┬────────┘  └───────┬────────┘  └────────┬─────────┘   │     │
+│  │          │                   │                    │             │     │
+│  │          ▼                   ▼                    ▼             │     │
+│  │  ┌────────────────┐  ┌────────────────┐  ┌──────────────────┐   │     │
+│  │  │Entry Processor │  │ Exit Processor │  │ Slot Processor   │   │     │
+│  │  │                │  │                │  │                  │   │     │
+│  │  │ - Detect plate │  │ - Detect plate │  │ - Detect slots   │   │     │
+│  │  │ - Emit event   │  │ - Emit event   │  │ - Emit status    │   │     │
+│  │  └───────┬────────┘  └───────┬────────┘  └────────┬─────────┘   │     │
+│  │          │                   │                    │             │     │
+│  └──────────┼───────────────────┼────────────────────┼─────────────┘     │
+│             │                   │                    │                   │
+│             └───────────────────┴────────────────────┘                   │
+│                                 │                                        │
+│         ┌───────────────────────┴───────────────────────┐                │
+│         │                                               │                │
+│  ┌──────▼─────────────┐                     ┌──────────▼───────────┐    │
+│  │ License Plate      │                     │   Slot Detector      │    │
+│  │   Detector         │                     │                      │    │
+│  │                    │                     │                      │    │
+│  │  ┌──────────────┐  │                     │  ┌────────────────┐  │    │
+│  │  │   YOLOv8     │  │                     │  │   ResNet18     │  │    │
+│  │  │              │  │                     │  │                │  │    │
+│  │  │ - Vehicle    │  │                     │  │ - Occupied     │  │    │
+│  │  │   detection  │  │                     │  │ - Empty        │  │    │
+│  │  └──────┬───────┘  │                     │  └────────────────┘  │    │
+│  │         │          │                     │                      │    │
+│  │  ┌──────▼───────┐  │                     │  ┌────────────────┐  │    │
+│  │  │   EasyOCR    │  │                     │  │ Edge Detection │  │    │
+│  │  │              │  │                     │  │   (Fallback)   │  │    │
+│  │  │ - Text       │  │                     │  └────────────────┘  │    │
+│  │  │   recognition│  │                     │                      │    │
+│  │  └──────────────┘  │                     └──────────────────────┘    │
+│  └────────────────────┘                                                 │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    │
+┌─────────────────────────────────▼─────────────────────────────────────────┐
+│                         BUSINESS LOGIC LAYER                              │
+├───────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌────────────────────────── Billing Service ────────────────────────┐   │
+│  │                                                                    │   │
+│  │  ┌──────────────────────┐         ┌─────────────────────────┐    │   │
+│  │  │ Calculate Charges    │         │  Generate Receipt       │    │   │
+│  │  │                      │         │                         │    │   │
+│  │  │  - Base rate        │         │  - ReportLab PDF        │    │   │
+│  │  │  - Hourly rate      │         │  - Transaction details  │    │   │
+│  │  │  - Daily rate       │         │  - QR code             │    │   │
+│  │  │  - Grace period     │         │  - Branding            │    │   │
+│  │  │  - Max cap          │         │  - Save to uploads/    │    │   │
+│  │  └──────────────────────┘         └─────────────────────────┘    │   │
+│  │                                                                    │   │
+│  └────────────────────────────────────────────────────────────────────┘   │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          DATA FLOW DIAGRAMS
+================================================================================
+
+1. VEHICLE ENTRY FLOW:
+──────────────────────
+
+    Camera → YOLOv8 → EasyOCR → License Plate
+                                      │
+                                      ▼
+                              API /entry endpoint
+                                      │
+                                      ▼
+                              Create Vehicle record
+                                      │
+                                      ▼
+                              Find available slot
+                                      │
+                                      ▼
+                              Assign slot to vehicle
+                                      │
+                                      ▼
+                              Update slot status
+                                      │
+                                      ▼
+                              Emit SocketIO event
+                                      │
+                                      ▼
+                              Dashboard updates (real-time)
+
+
+2. VEHICLE EXIT FLOW:
+─────────────────────
+
+    Camera → YOLOv8 → EasyOCR → License Plate
+                                      │
+                                      ▼
+                              API /exit endpoint
+                                      │
+                                      ▼
+                              Find active vehicle
+                                      │
+                                      ▼
+                              Calculate charges
+                                      │
+                                      ▼
+                              Create transaction
+                                      │
+                                      ▼
+                              Generate PDF receipt
+                                      │
+                                      ▼
+                              Update vehicle status
+                                      │
+                                      ▼
+                              Free up slot
+                                      │
+                                      ▼
+                              Emit SocketIO event
+                                      │
+                                      ▼
+                              Dashboard updates (real-time)
+
+
+3. SLOT DETECTION FLOW:
+───────────────────────
+
+    Lot Camera → Frame every 5 seconds
+                        │
+                        ▼
+                 Queue frame
+                        │
+                        ▼
+              Slot Detector (ResNet18)
+                        │
+                        ▼
+              Extract each slot region
+                        │
+                        ▼
+              Classify: Occupied/Empty
+                        │
+                        ▼
+              Compare with DB status
+                        │
+                        ▼
+              Update changed slots
+                        │
+                        ▼
+              Emit SocketIO event
+                        │
+                        ▼
+              Dashboard grid updates
+
+
+4. RESERVATION FLOW:
+────────────────────
+
+    User → Frontend form
+                │
+                ▼
+         API /reservations POST
+                │
+                ▼
+         Find available slot
+                │
+                ▼
+         Create reservation (10 min expiry)
+                │
+                ▼
+         Mark slot as reserved
+                │
+                ▼
+         Create/update vehicle
+                │
+                ▼
+         Emit SocketIO event
+                │
+                ▼
+         Dashboard updates
+                │
+                ▼
+         Background: Check expiry
+                │
+                ▼
+         If expired → Free slot
+
+
+================================================================================
+                       THREADING ARCHITECTURE
+================================================================================
+
+Main Process (Flask + SocketIO)
+│
+├─── Thread 1: Entry Camera Capture
+│    └─── Continuously read frames from entry camera
+│
+├─── Thread 2: Exit Camera Capture
+│    └─── Continuously read frames from exit camera
+│
+├─── Thread 3: Lot Camera Capture
+│    └─── Read frames every 5 seconds from lot camera
+│
+├─── Thread 4: Entry Frame Processor
+│    └─── Process frames from entry queue
+│         └─── YOLOv8 detection
+│         └─── EasyOCR recognition
+│         └─── Emit SocketIO event
+│
+├─── Thread 5: Exit Frame Processor
+│    └─── Process frames from exit queue
+│         └─── YOLOv8 detection
+│         └─── EasyOCR recognition
+│         └─── Emit SocketIO event
+│
+└─── Thread 6: Slot Frame Processor
+     └─── Process frames from slot queue
+          └─── ResNet18 classification
+          └─── Update database
+          └─── Emit SocketIO event
+
+
+All threads are daemon threads that automatically stop when main process exits.
+Queues prevent memory overflow by limiting to 10 frames max.
+
+
+================================================================================
+                      DATABASE SCHEMA DIAGRAM
+================================================================================
+
+┌─────────────────────┐
+│      vehicles       │
+├─────────────────────┤
+│ id (PK)             │
+│ license_plate       │◄──────┐
+│ entry_time          │       │
+│ exit_time           │       │
+│ slot_id (FK)        │───┐   │
+│ entry_image_path    │   │   │
+│ exit_image_path     │   │   │
+│ status              │   │   │
+│ vehicle_type        │   │   │
+│ created_at          │   │   │
+│ updated_at          │   │   │
+└─────────────────────┘   │   │
+                          │   │
+                          │   │
+┌─────────────────────┐   │   │   ┌─────────────────────┐
+│   parking_slots     │   │   │   │    reservations     │
+├─────────────────────┤   │   │   ├─────────────────────┤
+│ id (PK)             │◄──┘   │   │ id (PK)             │
+│ slot_number         │       │   │ vehicle_id (FK)     │───┘
+│ zone                │       │   │ slot_id (FK)        │───┐
+│ slot_type           │       │   │ user_phone          │   │
+│ is_occupied         │       │   │ user_email          │   │
+│ is_reserved         │◄──────┼───┤ reservation_time    │   │
+│ coordinates         │       │   │ expiry_time         │   │
+│ current_vehicle_id  │───────┘   │ status              │   │
+│ last_updated        │           │ created_at          │   │
+│ created_at          │           │ updated_at          │   │
+└─────────────────────┘           └─────────────────────┘   │
+                                                            │
+                                                            │
+                          ┌─────────────────────┐           │
+                          │    transactions     │           │
+                          ├─────────────────────┤           │
+                          │ id (PK)             │           │
+                          │ vehicle_id (FK)     │───────────┘
+                          │ entry_time          │
+                          │ exit_time           │
+                          │ duration_minutes    │
+                          │ base_charge         │
+                          │ hourly_charge       │
+                          │ total_amount        │
+                          │ grace_period_applied│
+                          │ payment_status      │
+                          │ payment_method      │
+                          │ receipt_path        │
+                          │ created_at          │
+                          │ updated_at          │
+                          └─────────────────────┘
+
+
+================================================================================
+                       DEPLOYMENT ARCHITECTURE
+================================================================================
+
+DEVELOPMENT:
+────────────
+
+    ┌──────────────┐         ┌──────────────┐
+    │   Frontend   │         │   Backend    │
+    │ (Vite Dev)   │◄───────►│  (Flask Dev) │
+    │ Port 3000    │  Proxy  │  Port 5000   │
+    └──────────────┘         └──────┬───────┘
+                                    │
+                             ┌──────▼───────┐
+                             │   SQLite     │
+                             │  parking.db  │
+                             └──────────────┘
+
+
+PRODUCTION (Docker):
+────────────────────
+
+    ┌──────────────────────────────────────┐
+    │         Nginx Reverse Proxy          │
+    │         (SSL/HTTPS - Port 443)       │
+    └────────────────┬─────────────────────┘
+                     │
+    ┌────────────────▼─────────────────────┐
+    │      Docker Container (Port 5000)    │
+    │                                      │
+    │  ┌────────────────────────────────┐  │
+    │  │      Flask Application         │  │
+    │  │  - Serves built React files    │  │
+    │  │  - API endpoints               │  │
+    │  │  - SocketIO                    │  │
+    │  │  - Background threads          │  │
+    │  └──────────┬─────────────────────┘  │
+    │             │                        │
+    │  ┌──────────▼─────────────────────┐  │
+    │  │      SQLite Database           │  │
+    │  │  (Volume mounted)              │  │
+    │  └────────────────────────────────┘  │
+    │                                      │
+    └──────────────────────────────────────┘
+
+
+================================================================================
+                         SECURITY LAYERS
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────┐
+│                         Client Layer                            │
+│  - HTTPS/SSL                                                    │
+│  - CORS policy                                                  │
+│  - Input validation                                             │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────────┐
+│                         API Layer                               │
+│  - Request validation                                           │
+│  - Error handling                                               │
+│  - Rate limiting (recommended)                                  │
+│  - Authentication (recommended for production)                  │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────────┐
+│                      Business Logic Layer                       │
+│  - Data sanitization                                            │
+│  - Authorization checks                                         │
+│  - Transaction management                                       │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────────┐
+│                       Database Layer                            │
+│  - SQLAlchemy ORM (SQL injection protection)                   │
+│  - Foreign key constraints                                      │
+│  - Data validation                                              │
+└─────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+
+Architecture designed for:
+- Scalability: Multi-threaded processing
+- Real-time: WebSocket updates
+- Reliability: Error handling and logging
+- Maintainability: Clean separation of concerns
+- Performance: Background processing, queues
+- Extensibility: Modular design
+
+================================================================================
